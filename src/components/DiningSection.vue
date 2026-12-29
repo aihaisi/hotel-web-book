@@ -1,80 +1,73 @@
 <script setup lang="ts">
-const restaurants = [
-  {
-    name: '星海法餐厅',
-    description: '主厨源自巴黎米其林三星餐厅，甄选当季食材，呈献地道法式美馔',
-    hours: '18:00 - 22:00',
-    image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80',
-    tags: ['法式料理', '精致餐饮', '酒窖典藏']
-  },
-  {
-    name: '澜湾日出早餐厅',
-    description: '270度海景落地窗，环球自助早餐，唤醒每一个清晨',
-    hours: '06:30 - 10:30',
-    image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80',
-    tags: ['自助早餐', '海景餐厅', '有机食材']
-  },
-  {
-    name: '云端天际酒吧',
-    description: '位于酒店顶层，俯瞰整片海岸线，精选威士忌与特调鸡尾酒',
-    hours: '20:00 - 02:00',
-    image: 'https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=800&q=80',
-    tags: ['天际酒吧', '星空夜景', '特调饮品']
-  }
-]
+import { restaurants } from '@/data/hotel'
+import { useUiStore } from '@/stores/ui'
+import BaseIcon from './BaseIcon.vue'
 
-const scrollToBooking = () => {
-  document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' })
-}
+const ui = useUiStore()
 </script>
 
 <template>
-  <section class="py-20 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
-    <div class="max-w-7xl mx-auto px-4">
-      <h2 class="section-title text-white">来自海岸的味蕾邀约</h2>
-      <p class="section-subtitle text-white/70">
-        三处风格各异的餐饮空间，演绎从晨曦到星夜的美食美学
-      </p>
-      
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div 
-          v-for="restaurant in restaurants" 
-          :key="restaurant.name"
-          class="group card-hover bg-white/5 backdrop-blur-sm rounded-2xl overflow-hidden border border-white/10"
+  <section id="dining" class="bg-ocean-950 py-20 text-white sm:py-28">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end" v-reveal>
+        <div class="max-w-xl">
+          <span class="eyebrow eyebrow-light">Culinary Journey · 海岸风味</span>
+          <h2 class="section-title !text-white">来自海岸的味蕾邀约</h2>
+        </div>
+        <p class="max-w-md text-sm leading-7 text-white/65">
+          从澜湾第一缕晨光里的早餐，到法餐厅烛光摇曳的晚餐，再到 28 层高空的一杯特调，三处空间串联整日风味。
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-7 md:grid-cols-3">
+        <article
+          v-for="(r, index) in restaurants"
+          :key="r.name"
+          v-reveal="index * 100"
+          class="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-champagne-400/40 hover:bg-white/[0.07]"
         >
-          <div class="relative overflow-hidden h-56">
-            <img 
-              :src="restaurant.image" 
-              :alt="restaurant.name"
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-80"
+          <div class="relative h-72 overflow-hidden">
+            <img
+              :src="r.image"
+              :alt="r.name"
+              loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/50 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/20 to-transparent" />
+            <span class="absolute left-5 top-5 rounded-full bg-ocean-950/70 px-3 py-1 text-[11px] font-medium tracking-wider text-champagne-200 backdrop-blur-md">
+              {{ r.floor }}
+            </span>
+            <div class="absolute bottom-4 left-6 right-6">
+              <p class="text-[10px] tracking-[0.28em] text-champagne-300">{{ r.enName }}</p>
+              <h3 class="mt-1 font-serif text-2xl font-semibold">{{ r.name }}</h3>
+            </div>
           </div>
-          
-          <div class="p-6">
-            <h3 class="text-xl font-serif font-semibold mb-2">{{ restaurant.name }}</h3>
-            <p class="text-white/70 text-sm mb-4">{{ restaurant.description }}</p>
-            
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex flex-wrap gap-2">
-                <span 
-                  v-for="tag in restaurant.tags" 
-                  :key="tag"
-                  class="px-3 py-1 bg-gold-500/20 text-gold-400 text-xs rounded-full"
-                >
-                  {{ tag }}
-                </span>
+
+          <div class="flex flex-1 flex-col p-6">
+            <p class="text-sm leading-6 text-white/70">{{ r.description }}</p>
+
+            <div class="mt-4 rounded-xl border border-champagne-400/15 bg-champagne-400/5 px-3.5 py-2.5 text-xs text-champagne-200/90">
+              {{ r.signature }}
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              <span v-for="t in r.tags" :key="t" class="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/65">{{ t }}</span>
+            </div>
+
+            <div class="mt-auto pt-6">
+              <div class="flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/60">
+                <span class="flex items-center gap-1.5"><BaseIcon name="clock" :size="14" class="text-champagne-300" />{{ r.hours }}</span>
+              </div>
+              <div class="mt-4 flex items-center justify-between gap-3">
+                <span class="text-sm font-medium text-champagne-300">{{ r.priceLabel }}</span>
+                <button type="button" class="btn-ghost-light !min-h-[42px] px-4 py-2 text-xs" @click="ui.openConcierge(r.name, 'dining')">
+                  预约席位
+                  <BaseIcon name="arrow-right" :size="14" />
+                </button>
               </div>
             </div>
-            
-            <div class="flex items-center justify-between">
-              <span class="text-white/60 text-sm">营业时间：{{ restaurant.hours }}</span>
-              <button @click="scrollToBooking" class="text-gold-400 hover:text-gold-300 text-sm font-medium transition-colors">
-                预约品鉴 →
-              </button>
-            </div>
           </div>
-        </div>
+        </article>
       </div>
     </div>
   </section>

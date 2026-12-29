@@ -1,93 +1,162 @@
 <script setup lang="ts">
-const reviews = [
-  {
-    name: '林女士',
-    type: '蜜月旅行',
-    rating: 5,
-    content: '完美的蜜月体验！海景套房的无敌日出，管家服务的细致入微，每一个细节都让我们感动。感谢星澜港湾给了我们最浪漫的回忆。',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80',
-    date: '2026年3月'
-  },
-  {
-    name: '陈先生',
-    type: '商务出差',
-    rating: 5,
-    content: '作为商务出行，行政套房的设施非常完善。高速网络、视频会议设备一应俱全。退房时还收到贴心的离线礼物，印象深刻！',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80',
-    date: '2026年2月'
-  },
-  {
-    name: '王女士',
-    type: '家庭度假',
-    rating: 5,
-    content: '带孩子来度假，选了庭院客房，孩子特别喜欢那个私密小院。水疗中心的孩子项目也超赞，全家人都彻底放松了。下次还会再来！',
-    avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80',
-    date: '2026年2月'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { reviews } from '@/data/hotel'
+import BaseIcon from './BaseIcon.vue'
+
+const perView = ref(3)
+const page = ref(0)
+const paused = ref(false)
+
+const updatePerView = () => {
+  const w = window.innerWidth
+  perView.value = w < 768 ? 1 : w < 1100 ? 2 : 3
+  if (page.value > maxPage.value) page.value = maxPage.value
+}
+
+const totalPages = computed(() => Math.ceil(reviews.length / perView.value))
+const maxPage = computed(() => Math.max(0, totalPages.value - 1))
+const pages = computed(() => Array.from({ length: totalPages.value }, (_, i) => i))
+
+let timer: number | undefined
+onMounted(() => {
+  updatePerView()
+  window.addEventListener('resize', updatePerView)
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    timer = window.setInterval(() => {
+      if (!paused.value) {
+        page.value = page.value >= maxPage.value ? 0 : page.value + 1
+      }
+    }, 5500)
   }
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updatePerView)
+  if (timer) window.clearInterval(timer)
+})
+
+const prev = () => {
+  page.value = page.value === 0 ? maxPage.value : page.value - 1
+}
+const next = () => {
+  page.value = page.value >= maxPage.value ? 0 : page.value + 1
+}
+
+const breakdown = [
+  { label: '海景与景观', score: 4.9, width: 98 },
+  { label: '客房与睡眠', score: 4.9, width: 98 },
+  { label: '餐饮与风味', score: 4.8, width: 96 },
+  { label: '礼宾与服务', score: 4.9, width: 98 },
 ]
 </script>
 
 <template>
-  <section class="py-20 bg-gradient-to-b from-slate-50 to-white">
-    <div class="max-w-7xl mx-auto px-4">
-      <h2 class="section-title">倾听旅者的真实声音</h2>
-      <p class="section-subtitle">
-        来自真实住客的评价，每一份认可都是我们前进的动力
-      </p>
-      
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div 
-          v-for="review in reviews" 
-          :key="review.name"
-          class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 card-hover"
-        >
-          <!-- Rating -->
-          <div class="flex gap-1 mb-4">
-            <span 
-              v-for="i in 5" 
-              :key="i"
-              :class="i <= review.rating ? 'text-gold-400' : 'text-gray-300'"
-              class="text-xl"
-            >
-              ★
-            </span>
+  <section id="reviews" class="bg-white py-20 sm:py-28">
+    <div class="shell">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
+        <!-- 评分总览 -->
+        <div v-reveal class="lg:col-span-4">
+          <span class="eyebrow">Guest Stories · 住客口碑</span>
+          <h2 class="section-title">倾听旅者的声音</h2>
+          <p class="section-subtitle">每一次真实的停留与反馈，都是星澜不断打磨服务的起点。</p>
+
+          <div class="mt-7 flex items-end gap-4 rounded-3xl bg-sand-50 p-6 ring-1 ring-sand-200">
+            <div class="font-display text-6xl font-semibold leading-none text-ocean-900">4.9</div>
+            <div class="pb-1">
+              <div class="flex gap-0.5 text-champagne-500" aria-label="五星好评">
+                <BaseIcon v-for="i in 5" :key="i" name="star" :size="16" />
+              </div>
+              <p class="mt-1.5 text-xs text-slate-500">基于 2,580 份模拟住客调研</p>
+            </div>
           </div>
-          
-          <!-- Content -->
-          <p class="text-gray-700 mb-6 leading-relaxed">"{{ review.content }}"</p>
-          
-          <!-- Author -->
-          <div class="flex items-center gap-4 pt-4 border-t border-gray-100">
-            <img 
-              :src="review.avatar" 
-              :alt="review.name"
-              class="w-12 h-12 rounded-full object-cover"
-            />
-            <div>
-              <h4 class="font-semibold text-gray-900">{{ review.name }}</h4>
-              <p class="text-sm text-gray-500">{{ review.type }} · {{ review.date }}</p>
+
+          <div class="mt-5 space-y-3">
+            <div v-for="b in breakdown" :key="b.label" class="text-xs">
+              <div class="mb-1 flex justify-between text-slate-600">
+                <span>{{ b.label }}</span>
+                <span class="font-semibold text-ocean-900">{{ b.score }}</span>
+              </div>
+              <div class="h-1.5 overflow-hidden rounded-full bg-sand-200">
+                <div class="h-full rounded-full bg-ocean-800" :style="{ width: `${b.width}%` }" />
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      
-      <!-- Stats -->
-      <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-        <div>
-          <div class="text-4xl font-serif font-bold text-primary-600 mb-2">4.9</div>
-          <div class="text-gray-600">平均评分</div>
-        </div>
-        <div>
-          <div class="text-4xl font-serif font-bold text-primary-600 mb-2">2,580+</div>
-          <div class="text-gray-600">满意住客</div>
-        </div>
-        <div>
-          <div class="text-4xl font-serif font-bold text-primary-600 mb-2">98%</div>
-          <div class="text-gray-600">推荐率</div>
-        </div>
-        <div>
-          <div class="text-4xl font-serif font-bold text-primary-600 mb-2">5年</div>
-          <div class="text-gray-600">品质坚守</div>
+
+        <!-- 轮播区 -->
+        <div
+          v-reveal="100"
+          class="lg:col-span-8"
+          @mouseenter="paused = true"
+          @mouseleave="paused = false"
+          @focusin="paused = true"
+          @focusout="paused = false"
+        >
+          <div class="overflow-hidden" aria-roledescription="carousel" aria-label="住客评价轮播">
+            <div
+              class="flex transition-transform duration-500 ease-out"
+              :style="{ transform: `translateX(-${page * 100}%)` }"
+            >
+              <div
+                v-for="(r, idx) in reviews"
+                :key="r.name"
+                class="shrink-0 px-2.5"
+                :style="{ width: `${100 / perView}%` }"
+                :aria-hidden="Math.floor(idx / perView) !== page"
+              >
+                <article class="flex h-full flex-col rounded-3xl border border-sand-200 bg-sand-50 p-6 sm:p-7">
+                  <div class="flex items-center justify-between">
+                    <div class="flex gap-0.5 text-champagne-500">
+                      <BaseIcon v-for="s in r.rating" :key="s" name="star" :size="14" />
+                    </div>
+                    <span class="rounded-full bg-white px-2.5 py-1 text-[10px] font-medium text-ocean-700 ring-1 ring-sand-200">{{ r.metric }}</span>
+                  </div>
+                  <p class="mt-5 text-sm leading-7 text-slate-700">“{{ r.content }}”</p>
+                  <div class="mt-6 flex items-center gap-3.5 border-t border-sand-200 pt-5">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-full bg-ocean-900 font-serif text-sm font-semibold text-champagne-300">
+                      {{ r.name.slice(0, 1) }}
+                    </div>
+                    <div>
+                      <h4 class="font-serif text-base font-semibold text-ocean-900">{{ r.name }}</h4>
+                      <p class="text-[11px] text-slate-500">{{ r.type }} · {{ r.date }}</p>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex items-center justify-between px-2.5">
+            <div class="flex items-center gap-2">
+              <button
+                v-for="p in pages"
+                :key="p"
+                type="button"
+                class="h-2.5 rounded-full transition-all"
+                :class="page === p ? 'w-8 bg-ocean-900' : 'w-2.5 bg-sand-300 hover:bg-champagne-500'"
+                :aria-label="`查看第 ${p + 1} 页评价`"
+                @click="page = p"
+              />
+            </div>
+            <div class="flex gap-2.5">
+              <button
+                type="button"
+                class="flex h-11 w-11 items-center justify-center rounded-full border border-sand-200 bg-white text-ocean-900 transition-colors hover:bg-ocean-900 hover:text-white"
+                aria-label="上一组评价"
+                @click="prev"
+              >
+                <BaseIcon name="chevron-left" :size="18" />
+              </button>
+              <button
+                type="button"
+                class="flex h-11 w-11 items-center justify-center rounded-full border border-sand-200 bg-white text-ocean-900 transition-colors hover:bg-ocean-900 hover:text-white"
+                aria-label="下一组评价"
+                @click="next"
+              >
+                <BaseIcon name="chevron-right" :size="18" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

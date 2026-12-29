@@ -1,74 +1,70 @@
 <script setup lang="ts">
-const spaServices = [
-  {
-    name: '海盐能量理疗',
-    description: '源自死海的海盐精华，配合专业按摩技法，深层净化肌肤，唤醒身心活力',
-    duration: '90 分钟',
-    image: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&q=80',
-    benefits: ['深层清洁', '排毒养颜', '舒缓肌肉']
-  },
-  {
-    name: '星光沐浴仪式',
-    description: '在私密的露天浴池中，仰望星空，感受精油与花瓣的温柔呵护',
-    duration: '120 分钟',
-    image: 'https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=600&q=80',
-    benefits: ['浪漫体验', '放松身心', '焕新肌肤']
-  },
-  {
-    name: '海藻全身护理',
-    description: '甄选深海藻类精华，配合温热石疗，重塑身体线条，焕发健康光泽',
-    duration: '150 分钟',
-    image: 'https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=600&q=80',
-    benefits: ['紧致肌肤', '塑形护理', '深层滋养']
-  }
+import { spaServices } from '@/data/hotel'
+import { useUiStore } from '@/stores/ui'
+import BaseIcon from './BaseIcon.vue'
+
+const ui = useUiStore()
+
+const facilities = [
+  { icon: 'flower', label: '海景热疗桑拿' },
+  { icon: 'wave', label: '28°C 室内恒温泳池' },
+  { icon: 'sparkles', label: '盐晶能量休息厅' },
+  { icon: 'shield', label: '独立双人理疗套房' },
 ]
 </script>
 
 <template>
-  <section class="py-20 bg-gradient-to-b from-primary-50 to-white">
-    <div class="max-w-7xl mx-auto px-4">
-      <h2 class="section-title">沉浸式疗愈，唤醒感官</h2>
-      <p class="section-subtitle">
-        源自海洋与自然的馈赠，为您打造身心平衡的极致水疗体验
-      </p>
-      
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div 
-          v-for="spa in spaServices" 
-          :key="spa.name"
-          class="group card-hover bg-white rounded-2xl overflow-hidden shadow-lg"
+  <section id="spa" class="bg-sand-100 py-20 sm:py-28">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end" v-reveal>
+        <div class="max-w-xl">
+          <span class="eyebrow">Ocean Spa · 疗愈时光</span>
+          <h2 class="section-title">沉浸式疗愈，唤醒感官</h2>
+        </div>
+        <p class="max-w-md text-sm leading-7 text-slate-600">
+          取自深海的海盐、褐藻与矿物能量，配合东方经络手法与独立海景理疗室，让旅途的疲惫随潮水退去。
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
+        <article
+          v-for="(s, index) in spaServices"
+          :key="s.name"
+          v-reveal="index * 90"
+          class="group flex flex-col overflow-hidden rounded-3xl border border-sand-200 bg-white shadow-soft transition-all duration-500 hover:-translate-y-1 hover:shadow-lift"
         >
-          <div class="relative overflow-hidden h-48">
-            <img 
-              :src="spa.image" 
-              :alt="spa.name"
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-            />
-            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full">
-              <span class="text-primary-700 font-medium">{{ spa.duration }}</span>
-            </div>
+          <div class="relative h-56 overflow-hidden">
+            <img :src="s.image" :alt="s.name" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+            <span class="absolute right-4 top-4 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-ocean-900 shadow-md">
+              {{ s.duration }}
+            </span>
+            <span class="absolute bottom-3 left-5 text-[10px] font-medium tracking-[0.25em] text-white/85">{{ s.enName }}</span>
           </div>
-          
-          <div class="p-6">
-            <h3 class="text-xl font-serif font-semibold mb-2 text-gray-900">{{ spa.name }}</h3>
-            <p class="text-gray-600 text-sm mb-4">{{ spa.description }}</p>
-            
-            <div class="flex flex-wrap gap-2 pb-4 border-b border-gray-100">
-              <span 
-                v-for="benefit in spa.benefits" 
-                :key="benefit"
-                class="px-3 py-1 bg-primary-50 text-primary-700 text-xs rounded-full"
-              >
-                {{ benefit }}
-              </span>
+
+          <div class="flex flex-1 flex-col p-6">
+            <h3 class="font-serif text-xl font-semibold text-ocean-900">{{ s.name }}</h3>
+            <p class="mt-2.5 text-sm leading-6 text-slate-600">{{ s.description }}</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <span v-for="b in s.benefits" :key="b" class="rounded-full bg-sand-100 px-3 py-1 text-[11px] text-slate-600">{{ b }}</span>
             </div>
-            
-            <div class="mt-4">
-              <button class="w-full btn-secondary text-sm py-3">
-                立即预约
+            <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-5">
+              <span class="font-serif text-lg font-semibold text-ocean-900">{{ s.price }}</span>
+              <button type="button" class="btn-outline !min-h-[42px] px-4 py-2 text-xs" @click="ui.openConcierge(s.name, 'spa')">
+                预约护理
+                <BaseIcon name="arrow-right" :size="14" />
               </button>
             </div>
           </div>
+        </article>
+      </div>
+
+      <div class="mt-10 grid grid-cols-2 gap-4 rounded-3xl border border-sand-200 bg-white/100 p-6 sm:grid-cols-4" v-reveal>
+        <div v-for="f in facilities" :key="f.label" class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-champagne-200/45 text-champagne-700">
+            <BaseIcon :name="f.icon" :size="20" />
+          </div>
+          <span class="text-xs font-medium text-ocean-900 sm:text-sm">{{ f.label }}</span>
         </div>
       </div>
     </div>
