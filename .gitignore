@@ -34,3 +34,6 @@ coverage/
 
 # Misc
 *.tsbuildinfo
+
+# Local course planning doc (not tracked in git)
+星澜港湾酒店网站策划书.docx
